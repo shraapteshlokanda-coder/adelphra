@@ -53,3 +53,57 @@ export interface MeResponse {
   avatar_url: string | null
   memberships: MembershipSummary[]
 }
+
+export async function apiForm<T>(path: string, formData: FormData): Promise<T> {
+  const headers = new Headers()
+  const demoUser = getDemoUser()
+  if (demoUser) {
+    headers.set('X-Demo-User', demoUser)
+  } else if (supabase) {
+    const { data } = await supabase.auth.getSession()
+    if (data.session?.access_token) {
+      headers.set('Authorization', `Bearer ${data.session.access_token}`)
+    }
+  }
+
+  const res = await fetch(`/api${path}`, { method: 'POST', body: formData, headers })
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({ detail: res.statusText }))
+    throw new Error(err.detail || 'Upload failed')
+  }
+  return res.json() as Promise<T>
+}
+
+export interface OrgMember {
+  user_id: string
+  name: string
+  email: string
+  role: string
+}
+
+export interface TaskItem {
+  id: string
+  title: string
+  description: string
+  category: string
+  priority: 'low' | 'medium' | 'high'
+  proof_type: 'any' | 'text' | 'photo' | 'camera' | 'none'
+  estimated_minutes: number | null
+  due_at: string | null
+  is_open: boolean
+  my_assignment: { id: string; status: string; feedback: string } | null
+  assignments?: { id: string; user_id: string; user_name: string; status: string }[]
+}
+
+export interface ReviewItem {
+  id: string
+  assignment_id: string
+  task_title: string
+  member_name: string
+  member_email: string
+  note: string
+  has_file: boolean
+  file_mime: string | null
+  capture_method: string
+  submitted_at: string
+}
