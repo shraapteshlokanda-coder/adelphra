@@ -4,9 +4,11 @@ import { useNavigate } from 'react-router-dom'
 import { api, type MeResponse, setDemoUser } from '../lib/api'
 import { supabase } from '../lib/supabase'
 import { ReviewSection } from './ReviewSection'
+import { ScheduleSection } from './ScheduleSection'
+import { StudySection } from './StudySection'
 import { TasksSection } from './TasksSection'
 
-type Tab = 'tasks' | 'review' | 'chapter'
+type Tab = 'tasks' | 'schedule' | 'study' | 'review' | 'chapter'
 
 export function AppShell() {
   const navigate = useNavigate()
@@ -86,6 +88,22 @@ export function AppShell() {
                 >
                   Tasks
                 </button>
+                <button
+                  onClick={() => setTab('schedule')}
+                  className={`px-3 py-1 rounded-lg cursor-pointer ${
+                    tab === 'schedule' ? 'bg-zinc-800 text-white' : 'text-zinc-400 hover:text-white'
+                  }`}
+                >
+                  Schedule
+                </button>
+                <button
+                  onClick={() => setTab('study')}
+                  className={`px-3 py-1 rounded-lg cursor-pointer ${
+                    tab === 'study' ? 'bg-zinc-800 text-white' : 'text-zinc-400 hover:text-white'
+                  }`}
+                >
+                  Study
+                </button>
                 {isPmOrAdmin && (
                   <>
                     <button
@@ -161,6 +179,10 @@ export function AppShell() {
           </div>
         ) : tab === 'tasks' ? (
           <TasksSection orgId={active.org_id} isPmOrAdmin={isPmOrAdmin} />
+        ) : tab === 'schedule' ? (
+          <ScheduleSection orgId={active.org_id} isPmOrAdmin={isPmOrAdmin} />
+        ) : tab === 'study' ? (
+          <StudySection orgId={active.org_id} />
         ) : tab === 'review' && isPmOrAdmin ? (
           <ReviewSection orgId={active.org_id} />
         ) : (
