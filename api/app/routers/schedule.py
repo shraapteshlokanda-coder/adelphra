@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
+from app.notify import notify, org_member_ids
 from app.auth import PM_ROLES, get_current_user, require_membership
 from app.db import get_db
 from app.engine.scheduling import MemberWindow, find_best_slots
@@ -132,6 +133,16 @@ def create_event(
         created_by=user.id,
     )
     db.add(ev)
+    notify(
+        db,
+        org_id,
+        org_member_ids(db, org_id),
+        "event_created",
+        f"New event: {ev.title}",
+        body=ev.location,
+        link_tab="schedule",
+        exclude_user_id=user.id,
+    )
     db.commit()
     db.refresh(ev)
     return {"id": ev.id, "title": ev.title}

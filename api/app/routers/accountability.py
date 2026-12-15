@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 from app.auth import PM_ROLES, get_current_user, require_membership
 from app.db import get_db
 from app.models import AccountabilityEntry, CoffeeChat, ExcuseRequest, Membership, User
+from app.notify import notify
 from app.storage import resolve_local_path, save_upload
 
 router = APIRouter(tags=["accountability"])
@@ -164,6 +165,15 @@ def review_excuse(
     ex.status = body.decision
     ex.reviewer_note = body.note.strip()
     ex.reviewed_by_id = user.id
+    notify(
+        db,
+        ex.org_id,
+        [ex.user_id],
+        "excuse_reviewed",
+        f"Excuse {ex.status}: {ex.event_label}",
+        body=ex.reviewer_note,
+        link_tab="accountability",
+    )
     db.commit()
     return {"id": ex.id, "status": ex.status}
 
@@ -203,6 +213,15 @@ def add_accountability_entry(
         reason=body.reason.strip(),
     )
     db.add(entry)
+    notify(
+        db,
+        org_id,
+        [body.user_id],
+        "accountability",
+        f"{body.category.capitalize()} ({body.points_delta:+d} pts)",
+        body=entry.reason,
+        link_tab="accountability",
+    )
     db.commit()
     return {"id": entry.id}
 
@@ -237,4 +256,3 @@ def points_leaderboard(org_id: str, user: User = Depends(get_current_user), db: 
         totals[e.user_id] = totals.get(e.user_id, 0) + e.points_delta
     board = [{"user_id": uid, "name": names.get(uid, "Unknown"), "points": pts} for uid, pts in totals.items()]
     return sorted(board, key=lambda r: r["points"], reverse=True)
-

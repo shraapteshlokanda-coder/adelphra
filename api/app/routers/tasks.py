@@ -18,6 +18,7 @@ from app.models import (
     User,
     utcnow,
 )
+from app.notify import notify
 from app.storage import resolve_local_path, save_upload
 
 router = APIRouter(tags=["tasks"])
@@ -92,6 +93,7 @@ def create_task(
         }
         for uid in valid_ids:
             db.add(Assignment(task_id=task.id, user_id=uid))
+        notify(db, org_id, valid_ids, "task_assigned", f"New task: {task.title}", link_tab="tasks")
 
     db.commit()
     db.refresh(task)
@@ -353,6 +355,15 @@ def review_submission(
     sub.reviewed_at = utcnow()
     sub.feedback = body.feedback.strip()
     sub.assignment.status = body.decision
+    notify(
+        db,
+        sub.assignment.task.org_id,
+        [sub.assignment.user_id],
+        "task_reviewed",
+        f"{'Approved' if body.decision == 'approved' else 'Revision requested'}: {sub.assignment.task.title}",
+        body=sub.feedback,
+        link_tab="tasks",
+    )
     db.commit()
     return {"id": sub.id, "status": sub.review_status}
 

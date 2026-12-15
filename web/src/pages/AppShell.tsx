@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import { api, type MeResponse, setDemoUser } from '../lib/api'
 import { supabase } from '../lib/supabase'
 import { AccountabilitySection } from './AccountabilitySection'
+import { NotificationBell } from './NotificationBell'
 import { ReviewSection } from './ReviewSection'
 import { RoutinesSection } from './RoutinesSection'
 import { ScheduleSection } from './ScheduleSection'
@@ -28,7 +29,10 @@ const PM_TABS: { id: Tab; label: string }[] = [
 export function AppShell() {
   const navigate = useNavigate()
   const qc = useQueryClient()
-  const [tab, setTab] = useState<Tab>('tasks')
+  const [tab, setTab] = useState<Tab>(() => {
+    const fromUrl = new URLSearchParams(window.location.search).get('tab')
+    return MEMBER_TABS.some((t) => t.id === fromUrl) ? (fromUrl as Tab) : 'tasks'
+  })
   const [orgName, setOrgName] = useState('')
   const [joinInput, setJoinInput] = useState('')
   const [inviteLink, setInviteLink] = useState<string | null>(null)
@@ -85,6 +89,11 @@ export function AppShell() {
   const isPmOrAdmin = active && (active.role === 'pm' || active.role === 'admin')
   const tabs = isPmOrAdmin ? [...MEMBER_TABS, ...PM_TABS] : MEMBER_TABS
 
+  function goToTab(target: string) {
+    const match = tabs.find((t) => t.id === target)
+    if (match) setTab(match.id)
+  }
+
   return (
     <div className="min-h-screen bg-zinc-950 text-zinc-100">
       <header className="border-b border-zinc-800 px-6 py-4 flex flex-wrap items-center justify-between gap-4">
@@ -112,6 +121,7 @@ export function AppShell() {
           )}
         </div>
         <div className="flex items-center gap-4 text-sm">
+          {active && <NotificationBell orgId={active.org_id} onNavigate={goToTab} />}
           <span className="text-zinc-400">{me.data.email}</span>
           <button onClick={signOut} className="text-zinc-400 hover:text-white cursor-pointer">
             Sign out
