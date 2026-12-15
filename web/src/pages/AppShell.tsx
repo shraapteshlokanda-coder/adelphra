@@ -3,12 +3,27 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { api, type MeResponse, setDemoUser } from '../lib/api'
 import { supabase } from '../lib/supabase'
+import { AccountabilitySection } from './AccountabilitySection'
 import { ReviewSection } from './ReviewSection'
+import { RoutinesSection } from './RoutinesSection'
 import { ScheduleSection } from './ScheduleSection'
 import { StudySection } from './StudySection'
 import { TasksSection } from './TasksSection'
 
-type Tab = 'tasks' | 'schedule' | 'study' | 'review' | 'chapter'
+type Tab = 'tasks' | 'daily' | 'schedule' | 'study' | 'accountability' | 'review' | 'chapter'
+
+const MEMBER_TABS: { id: Tab; label: string }[] = [
+  { id: 'tasks', label: 'Tasks' },
+  { id: 'daily', label: 'Daily' },
+  { id: 'schedule', label: 'Schedule' },
+  { id: 'study', label: 'Study' },
+  { id: 'accountability', label: 'Accountability' },
+]
+
+const PM_TABS: { id: Tab; label: string }[] = [
+  { id: 'review', label: 'Review' },
+  { id: 'chapter', label: 'Chapter' },
+]
 
 export function AppShell() {
   const navigate = useNavigate()
@@ -68,62 +83,30 @@ export function AppShell() {
 
   const active = me.data.memberships[0]
   const isPmOrAdmin = active && (active.role === 'pm' || active.role === 'admin')
+  const tabs = isPmOrAdmin ? [...MEMBER_TABS, ...PM_TABS] : MEMBER_TABS
 
   return (
     <div className="min-h-screen bg-zinc-950 text-zinc-100">
-      <header className="border-b border-zinc-800 px-6 py-4 flex items-center justify-between gap-4">
-        <div className="flex items-center gap-4">
+      <header className="border-b border-zinc-800 px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+        <div className="flex flex-wrap items-center gap-4">
           <span className="font-semibold tracking-tight">Adelphra</span>
           {active && (
             <>
               <span className="text-xs rounded-full bg-zinc-800 px-2.5 py-0.5 text-zinc-300">
                 {active.org_name} · {isPmOrAdmin ? active.pm_label : active.member_label}
               </span>
-              <nav className="flex gap-1 text-sm">
-                <button
-                  onClick={() => setTab('tasks')}
-                  className={`px-3 py-1 rounded-lg cursor-pointer ${
-                    tab === 'tasks' ? 'bg-zinc-800 text-white' : 'text-zinc-400 hover:text-white'
-                  }`}
-                >
-                  Tasks
-                </button>
-                <button
-                  onClick={() => setTab('schedule')}
-                  className={`px-3 py-1 rounded-lg cursor-pointer ${
-                    tab === 'schedule' ? 'bg-zinc-800 text-white' : 'text-zinc-400 hover:text-white'
-                  }`}
-                >
-                  Schedule
-                </button>
-                <button
-                  onClick={() => setTab('study')}
-                  className={`px-3 py-1 rounded-lg cursor-pointer ${
-                    tab === 'study' ? 'bg-zinc-800 text-white' : 'text-zinc-400 hover:text-white'
-                  }`}
-                >
-                  Study
-                </button>
-                {isPmOrAdmin && (
-                  <>
-                    <button
-                      onClick={() => setTab('review')}
-                      className={`px-3 py-1 rounded-lg cursor-pointer ${
-                        tab === 'review' ? 'bg-zinc-800 text-white' : 'text-zinc-400 hover:text-white'
-                      }`}
-                    >
-                      Review
-                    </button>
-                    <button
-                      onClick={() => setTab('chapter')}
-                      className={`px-3 py-1 rounded-lg cursor-pointer ${
-                        tab === 'chapter' ? 'bg-zinc-800 text-white' : 'text-zinc-400 hover:text-white'
-                      }`}
-                    >
-                      Chapter
-                    </button>
-                  </>
-                )}
+              <nav className="flex flex-wrap gap-1 text-sm">
+                {tabs.map((t) => (
+                  <button
+                    key={t.id}
+                    onClick={() => setTab(t.id)}
+                    className={`px-3 py-1 rounded-lg cursor-pointer ${
+                      tab === t.id ? 'bg-zinc-800 text-white' : 'text-zinc-400 hover:text-white'
+                    }`}
+                  >
+                    {t.label}
+                  </button>
+                ))}
               </nav>
             </>
           )}
@@ -179,10 +162,14 @@ export function AppShell() {
           </div>
         ) : tab === 'tasks' ? (
           <TasksSection orgId={active.org_id} isPmOrAdmin={isPmOrAdmin} />
+        ) : tab === 'daily' ? (
+          <RoutinesSection orgId={active.org_id} isPmOrAdmin={isPmOrAdmin} />
         ) : tab === 'schedule' ? (
           <ScheduleSection orgId={active.org_id} isPmOrAdmin={isPmOrAdmin} />
         ) : tab === 'study' ? (
           <StudySection orgId={active.org_id} />
+        ) : tab === 'accountability' ? (
+          <AccountabilitySection orgId={active.org_id} isPmOrAdmin={isPmOrAdmin} />
         ) : tab === 'review' && isPmOrAdmin ? (
           <ReviewSection orgId={active.org_id} />
         ) : (

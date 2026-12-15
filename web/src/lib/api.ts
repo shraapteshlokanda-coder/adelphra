@@ -107,3 +107,20 @@ export interface ReviewItem {
   capture_method: string
   submitted_at: string
 }
+
+export async function openAuthedFile(path: string) {
+  const headers = new Headers()
+  const demoUser = getDemoUser()
+  if (demoUser) {
+    headers.set('X-Demo-User', demoUser)
+  } else if (supabase) {
+    const { data } = await supabase.auth.getSession()
+    if (data.session?.access_token) {
+      headers.set('Authorization', `Bearer ${data.session.access_token}`)
+    }
+  }
+  const res = await fetch(`/api${path}`, { headers })
+  if (!res.ok) return
+  const blob = await res.blob()
+  window.open(URL.createObjectURL(blob), '_blank')
+}

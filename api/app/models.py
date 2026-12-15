@@ -286,3 +286,88 @@ class StudyCheckIn(Base):
     file_key: Mapped[str] = mapped_column(String(300))
     file_mime: Mapped[str] = mapped_column(String(100))
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+
+class RoutineSettings(Base):
+    """Per-chapter admin-configurable timing for daily routines (minutes from midnight in org.timezone)."""
+    __tablename__ = "routine_settings"
+
+    org_id: Mapped[str] = mapped_column(ForeignKey("organizations.id", ondelete="CASCADE"), primary_key=True)
+    gm_cutoff_minute: Mapped[int] = mapped_column(Integer, default=9 * 60)  # 9:00 AM
+    gm_code_word: Mapped[str] = mapped_column(String(80), default="")
+    bp_start_minute: Mapped[int] = mapped_column(Integer, default=12 * 60)  # 12:00 PM
+    bp_end_minute: Mapped[int] = mapped_column(Integer, default=20 * 60)    # 8:00 PM
+    updated_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow, onupdate=utcnow)
+
+
+class GmCheckIn(Base):
+    __tablename__ = "gm_checkins"
+    __table_args__ = (UniqueConstraint("org_id", "user_id", "day_key", name="uq_gm_org_user_day"),)
+
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=new_id)
+    org_id: Mapped[str] = mapped_column(ForeignKey("organizations.id", ondelete="CASCADE"), index=True)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    day_key: Mapped[str] = mapped_column(String(10), index=True)  # YYYY-MM-DD in org timezone
+    message: Mapped[str] = mapped_column(Text)
+    on_time: Mapped[bool] = mapped_column(Boolean, default=True)
+    code_word_matched: Mapped[bool] = mapped_column(Boolean, default=True)
+    submitted_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+
+
+class BpCheckIn(Base):
+    __tablename__ = "bp_checkins"
+    __table_args__ = (UniqueConstraint("org_id", "user_id", "day_key", name="uq_bp_org_user_day"),)
+
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=new_id)
+    org_id: Mapped[str] = mapped_column(ForeignKey("organizations.id", ondelete="CASCADE"), index=True)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    day_key: Mapped[str] = mapped_column(String(10), index=True)
+    note: Mapped[str] = mapped_column(Text, default="")
+    file_path: Mapped[str] = mapped_column(String(500))
+    file_mime: Mapped[str] = mapped_column(String(100))
+    on_time: Mapped[bool] = mapped_column(Boolean, default=True)
+    submitted_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+
+
+class CoffeeChat(Base):
+    __tablename__ = "coffee_chats"
+
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=new_id)
+    org_id: Mapped[str] = mapped_column(ForeignKey("organizations.id", ondelete="CASCADE"), index=True)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    partner_name: Mapped[str] = mapped_column(String(120))
+    chat_date: Mapped[str] = mapped_column(String(10))  # YYYY-MM-DD
+    notes: Mapped[str] = mapped_column(Text, default="")
+    file_path: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    file_mime: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+
+
+class ExcuseRequest(Base):
+    __tablename__ = "excuse_requests"
+
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=new_id)
+    org_id: Mapped[str] = mapped_column(ForeignKey("organizations.id", ondelete="CASCADE"), index=True)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    event_label: Mapped[str] = mapped_column(String(200))
+    reason: Mapped[str] = mapped_column(Text)
+    file_path: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    file_mime: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    status: Mapped[str] = mapped_column(String(20), default="pending")  # pending | approved | denied
+    reviewer_note: Mapped[str] = mapped_column(Text, default="")
+    reviewed_by_id: Mapped[str | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+
+
+class AccountabilityEntry(Base):
+    __tablename__ = "accountability_entries"
+
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=new_id)
+    org_id: Mapped[str] = mapped_column(ForeignKey("organizations.id", ondelete="CASCADE"), index=True)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    created_by_id: Mapped[str] = mapped_column(ForeignKey("users.id"))
+    category: Mapped[str] = mapped_column(String(40), default="note")  # note | strike | shoutout
+    points_delta: Mapped[int] = mapped_column(Integer, default=0)
+    reason: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+
+    

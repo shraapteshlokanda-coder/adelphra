@@ -4,6 +4,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.config import settings
 from app.routers import orgs, tasks
 from app.routers import orgs, schedule, study, tasks
+from app.routers import accountability, orgs, routines, schedule, study, tasks
 
 app = FastAPI(title="Adelphra API", version="0.1.0")
 
@@ -19,6 +20,8 @@ app.include_router(orgs.router)
 app.include_router(tasks.router)
 app.include_router(schedule.router)
 app.include_router(study.router)
+app.include_router(routines.router)
+app.include_router(accountability.router)
 
 
 @app.get("/health")
