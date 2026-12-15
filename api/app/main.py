@@ -5,6 +5,8 @@ from app.config import settings
 from app.routers import orgs, tasks
 from app.routers import orgs, schedule, study, tasks
 from app.routers import accountability, orgs, routines, schedule, study, tasks
+from app.routers import accountability, notifications, orgs, routines, schedule, study, tasks
+from app.routers import accountability, notifications, orgs, push, routines, schedule, study, tasks
 
 app = FastAPI(title="Adelphra API", version="0.1.0")
 
@@ -22,8 +24,11 @@ app.include_router(schedule.router)
 app.include_router(study.router)
 app.include_router(routines.router)
 app.include_router(accountability.router)
+app.include_router(notifications.router)
+app.include_router(push.router)
 
 
 @app.get("/health")
 def health():
     return {"status": "ok", "env": settings.env}
+
