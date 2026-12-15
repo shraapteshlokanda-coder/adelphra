@@ -15,5 +15,9 @@ class Settings(BaseSettings):
     vapid_private_key: str = ""
     vapid_subject: str = "mailto:admin@example.com"
 
+    storage_backend: str = "local"  # "local" | "supabase"
+    supabase_service_key: str = ""  # secret key, server only, never in the frontend
+    supabase_bucket: str = "uploads"
+
 
 settings = Settings()

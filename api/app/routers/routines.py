@@ -4,6 +4,7 @@ from zoneinfo import ZoneInfo
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.auth import PM_ROLES, get_current_user, require_membership
@@ -121,7 +122,11 @@ def submit_gm(org_id: str, body: GmIn, user: User = Depends(get_current_user), d
         code_word_matched=code_ok,
     )
     db.add(gm)
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(status_code=409, detail="You already sent your GM today")
     return {"id": gm.id, "on_time": gm.on_time, "code_word_matched": gm.code_word_matched}
 
 
@@ -191,7 +196,11 @@ async def submit_bp(
         on_time=minute <= s.bp_end_minute,
     )
     db.add(bp)
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(status_code=409, detail="You already submitted your BP check-in today")
     return {"id": bp.id, "on_time": bp.on_time}
 
 
