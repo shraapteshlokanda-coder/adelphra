@@ -1,5 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { AnimatePresence, motion } from 'framer-motion'
+import { Bell, CheckCheck } from 'lucide-react'
 import { useState } from 'react'
+import { EASE_OUT } from '../components/Motion'
 import { api } from '../lib/api'
 import { PushToggle } from './PushToggle'
 
@@ -66,77 +69,89 @@ export function NotificationBell({
   return (
     <div className="relative">
       <button
+        type="button"
         onClick={() => setOpen((o) => !o)}
         aria-label="Notifications"
-        className="relative rounded-lg p-1.5 text-zinc-400 hover:text-white hover:bg-zinc-800 cursor-pointer"
+        className="relative flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200/80 bg-white/70 text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 cursor-pointer dark:border-white/10 dark:bg-white/5 dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white"
       >
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth={1.8}
-          className="h-5 w-5"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.967 8.967 0 0 1-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0"
-          />
-        </svg>
+        <Bell className="h-4 w-4" />
         {unread > 0 && (
-          <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] rounded-full bg-rose-600 px-1 text-[10px] font-semibold leading-[18px] text-white text-center">
+          <motion.span
+            initial={{ scale: 0.5 }}
+            animate={{ scale: 1 }}
+            className="absolute -top-1 -right-1 min-w-[18px] h-[18px] rounded-full bg-rose-500 px-1 text-[10px] font-semibold leading-[18px] text-white text-center shadow-sm shadow-rose-500/40"
+          >
             {unread > 9 ? '9+' : unread}
-          </span>
+          </motion.span>
         )}
       </button>
 
-      {open && (
-        <>
-          {/* invisible backdrop: clicking anywhere outside closes the dropdown */}
-          <div className="fixed inset-0 z-10" onClick={() => setOpen(false)} />
-          <div className="absolute right-0 z-20 mt-2 w-80 rounded-xl border border-zinc-800 bg-zinc-900 shadow-xl">
-            <div className="flex items-center justify-between border-b border-zinc-800 px-4 py-3">
-              <span className="text-sm font-medium">Notifications</span>
-              {unread > 0 && (
-                <button
-                  onClick={() => markAllRead.mutate()}
-                  className="text-xs text-indigo-400 hover:text-indigo-300 cursor-pointer"
-                >
-                  Mark all read
-                </button>
-              )}
-            </div>
-            <div className="max-h-96 overflow-y-auto">
-              {items.length === 0 ? (
-                <p className="px-4 py-6 text-center text-sm text-zinc-500">You're all caught up.</p>
-              ) : (
-                items.map((n) => (
+      <AnimatePresence>
+        {open && (
+          <>
+            <div className="fixed inset-0 z-30" onClick={() => setOpen(false)} />
+            <motion.div
+              initial={{ opacity: 0, y: 8, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 6, scale: 0.97 }}
+              transition={{ duration: 0.18, ease: EASE_OUT }}
+              className="absolute right-0 z-40 mt-2 w-80 overflow-hidden rounded-2xl border border-slate-200/90 bg-white/95 backdrop-blur-xl shadow-xl dark:border-white/10 dark:bg-slate-900/95 dark:shadow-[0_16px_48px_rgba(0,0,0,0.6)]"
+            >
+              <div className="flex items-center justify-between border-b border-slate-200/80 dark:border-white/10 px-4 py-3">
+                <span className="text-sm font-semibold">Notifications</span>
+                {unread > 0 && (
                   <button
-                    key={n.id}
-                    onClick={() => handleClick(n)}
-                    className={`w-full text-left px-4 py-3 border-b border-zinc-800/60 last:border-0 hover:bg-zinc-800/60 cursor-pointer ${
-                      n.read ? 'opacity-60' : ''
-                    }`}
+                    onClick={() => markAllRead.mutate()}
+                    className="inline-flex items-center gap-1 text-xs font-medium text-indigo-600 hover:text-indigo-500 dark:text-indigo-400 dark:hover:text-indigo-300 cursor-pointer"
                   >
-                    <div className="flex items-start gap-2">
-                      {!n.read && <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-indigo-500" />}
-                      <div className="min-w-0 flex-1">
-                        <p className="text-sm text-zinc-100 truncate">{n.title}</p>
-                        {n.body && <p className="text-xs text-zinc-400 line-clamp-2 mt-0.5">{n.body}</p>}
-                        <p className="text-[11px] text-zinc-500 mt-1">{timeAgo(n.created_at)}</p>
-                      </div>
-                    </div>
+                    <CheckCheck className="h-3.5 w-3.5" />
+                    Mark all read
                   </button>
-                ))
-              )}
-            </div>
-            <div className="border-t border-zinc-800 px-4 py-3">
-              <PushToggle />
-            </div>
-          </div>
-        </>
-      )}
+                )}
+              </div>
+              <div className="max-h-96 overflow-y-auto divide-y divide-slate-100 dark:divide-white/5">
+                {items.length === 0 ? (
+                  <p className="px-4 py-8 text-center text-sm text-slate-500">
+                    You're all caught up.
+                  </p>
+                ) : (
+                  items.map((n) => (
+                    <button
+                      key={n.id}
+                      onClick={() => handleClick(n)}
+                      className={`w-full text-left px-4 py-3 transition-colors hover:bg-slate-50 dark:hover:bg-white/5 cursor-pointer ${
+                        n.read ? 'opacity-60' : ''
+                      }`}
+                    >
+                      <div className="flex items-start gap-2.5">
+                        {!n.read && (
+                          <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-indigo-500 shadow-[0_0_8px_rgba(99,102,241,0.8)]" />
+                        )}
+                        <div className="min-w-0 flex-1">
+                          <p className="text-sm font-medium text-slate-900 dark:text-slate-100 truncate">
+                            {n.title}
+                          </p>
+                          {n.body && (
+                            <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-2 mt-0.5">
+                              {n.body}
+                            </p>
+                          )}
+                          <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-1">
+                            {timeAgo(n.created_at)}
+                          </p>
+                        </div>
+                      </div>
+                    </button>
+                  ))
+                )}
+              </div>
+              <div className="border-t border-slate-200/80 dark:border-white/10 px-4 py-3 bg-slate-50/70 dark:bg-white/[0.02]">
+                <PushToggle />
+              </div>
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
     </div>
   )
 }
