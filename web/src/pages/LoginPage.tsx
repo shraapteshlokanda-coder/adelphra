@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion'
-import { ArrowRight, ShieldCheck } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ShieldCheck } from 'lucide-react'
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { EASE_OUT } from '../components/Motion'
 import { ThemeToggle } from '../components/ThemeToggle'
 import { setDemoUser } from '../lib/api'
@@ -26,12 +26,20 @@ export function LoginPage() {
 
   return (
     <div className="relative min-h-screen flex items-center justify-center p-6 overflow-hidden">
-      {/* Top-right theme toggle */}
+      <div className="fixed top-5 left-5 z-20">
+        <Link
+          to="/"
+          className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200/80 bg-white/70 px-3 py-2 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:border-white/10 dark:bg-white/5 dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" />
+          Home
+        </Link>
+      </div>
+
       <div className="fixed top-5 right-5 z-20">
         <ThemeToggle />
       </div>
 
-      {/* Subtle decorative glow */}
       <div className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 h-72 w-[32rem] rounded-full bg-indigo-500/15 blur-3xl dark:bg-indigo-500/20" />
 
       <motion.div
@@ -48,7 +56,7 @@ export function LoginPage() {
               className="h-11 w-11 rounded-2xl ring-1 ring-slate-200 dark:ring-white/15 shadow-sm"
             />
             <div>
-              <h1 className="text-2xl font-bold tracking-tight">Adelphra</h1>
+              <h1 className="text-2xl font-bold tracking-tight">Sign in to Adelphra</h1>
               <p className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1">
                 <ShieldCheck className="h-3.5 w-3.5 text-indigo-500 dark:text-indigo-400" />
                 Invite-only chapter workspace
@@ -56,7 +64,7 @@ export function LoginPage() {
             </div>
           </div>
           <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-            Tasks, daily check-ins, schedules, study rooms, and accountability in one place.
+            Use the Google account connected to your chapter invite.
           </p>
         </div>
 
